@@ -1,0 +1,11 @@
+ui
+tests
+scripts
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.local
+uploads
+.git
+node_modules
