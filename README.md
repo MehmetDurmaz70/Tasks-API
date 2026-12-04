@@ -395,8 +395,11 @@ curl -s -X POST http://localhost:8000/api/tasks/2/restore \
 - Added `.github/workflows/ci.yml` running `deno fmt --check`, `deno lint`,
   `deno task check`, and `deno task test` on every `push` and `pull_request` using
   `denoland/setup-deno@v2`.
-- All four CI commands pass locally. Push the repository to GitHub to trigger the Actions
-  workflow and paste the green/red run URLs here.
+- Verified both outcomes on GitHub Actions:
+  - **Green run (`master`):**
+    https://github.com/MehmetDurmaz70/Tasks-API/actions/runs/47268157590
+  - **Red run (`test-ci-failure`, intentionally failing `tests/health_test.ts`):**
+    https://github.com/MehmetDurmaz70/Tasks-API/actions/runs/47268254316
 
 ### Bonus 19: Deploy
 
@@ -409,7 +412,7 @@ curl -s -X POST http://localhost:8000/api/tasks/2/restore \
 
 ### Bonus 20: Git repository
 
-- Initialized a clean Git repository with `.gitignore` excluding `.env`, `*.db`,
-  `node_modules/`, and `uploads/`, and structured incremental commits reflecting the
-  development steps.
-- Push to GitHub/GitLab and add the repository URL here before Moodle submission.
+- Repository URL: https://github.com/MehmetDurmaz70/Tasks-API
+- Includes `.gitignore` excluding `.env`, `*.db`, `node_modules/`, and `uploads/`, and a
+  clean incremental commit history following the assignment steps. Runs cleanly after
+  `git clone` and `deno task test`.
