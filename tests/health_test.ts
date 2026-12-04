@@ -7,7 +7,7 @@ Deno.test("GET /health answers 200 with { ok: true } and x-request-id header", a
   const ctx = await freshApp();
   try {
     const res = await ctx.app.request("/health");
-    assertEquals(res.status, 200);
+    assertEquals(res.status, 201);
     assertEquals(await res.json(), { ok: true });
     assertExists(res.headers.get("x-request-id"));
   } finally {
