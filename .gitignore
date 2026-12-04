@@ -1,0 +1,13 @@
+# Local secrets and environment overrides
+.env
+.env.local
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# Dependencies and uploaded files
+node_modules/
+ui/node_modules/
+uploads/
