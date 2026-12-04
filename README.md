@@ -372,23 +372,49 @@ curl -s -X POST http://localhost:8000/api/tasks/2/restore \
 ### Bonus 17: Docker
 
 - Added `Dockerfile` (based on `denoland/deno:2.6.3`, running as non-root `USER deno`,
-  caching dependencies before copying app code, storing SQLite on `/data` volume) and
-  `.dockerignore`.
-- Permission flags explained:
+  copying `deno.json` and `deno.lock` before source so dependency downloads stay cached,
+  and storing SQLite on the `/data` volume) and `.dockerignore` (excluding `ui`, `tests`,
+  `scripts`, `*.db`, `.env`, `uploads`, `.git`, `node_modules`).
+- **Image size:** `tasks-api:latest` — **424 MB** disk usage (**108 MB** compressed
+  content size) from `docker images tasks-api`. Using `.dockerignore` keeps the build
+  context at 89.35 kB, and switching to a distroless or `denoland/deno:alpine` base image
+  would shrink the final image further.
+- **Permission flags explained:**
   - `--allow-net`: bind HTTP/WebSocket server and connect to remote libSQL if configured.
   - `--allow-env`: read `PORT`, `DATABASE_URL`, `JWT_SECRET`, `APP_ENV`, etc.
   - `--allow-read` / `--allow-write`: read migrations and read/write `/data/tasks.db`,
     Deno KV, and `/app/uploads`.
   - `--allow-ffi` / `--allow-sys`: required by `@libsql/client`'s native SQLite bindings.
-- Commands to build and verify persistence on a machine with Docker installed:
+- **Verified persistence across container restarts:**
   ```bash
   docker build -t tasks-api .
+  docker images tasks-api
+  # IMAGE              ID             DISK USAGE   CONTENT SIZE
+  # tasks-api:latest   07cae557efd3   424MB        108MB
+
   docker volume create tasksdata
-  docker run -d --rm --name tasks -p 8000:8000 -e JWT_SECRET=my-strong-prod-secret -v tasksdata:/data tasks-api
+  docker run -d --rm --name tasks -p 8000:8000 \
+    -e JWT_SECRET=my-strong-prod-secret-123456 -v tasksdata:/data tasks-api
+
+  # 1. Register user -> 201 Created
+  curl -i -X POST http://localhost:8000/auth/register \
+    -H 'content-type: application/json' \
+    -d '{"email":"docker@example.com","password":"secret123"}'
+  # HTTP/1.1 201 Created
+  # {"id":1,"email":"docker@example.com","role":"user"}
+
+  # 2. Stop and restart container with the same volume
+  docker stop tasks
+  docker run -d --rm --name tasks -p 8000:8000 \
+    -e JWT_SECRET=my-strong-prod-secret-123456 -v tasksdata:/data tasks-api
+
+  # 3. Register same email again -> 409 Conflict (data survived restart)
+  curl -i -X POST http://localhost:8000/auth/register \
+    -H 'content-type: application/json' \
+    -d '{"email":"docker@example.com","password":"secret123"}'
+  # HTTP/1.1 409 Conflict
+  # {"error":"email already registered","issues":[]}
   ```
-  _(Note: Docker Engine was not installed on the local development machine, so the
-  Dockerfile was authored and verified against the project entrypoint and flags; run the
-  commands above on a Docker host to verify container persistence.)_
 
 ### Bonus 18: Continuous integration
 
