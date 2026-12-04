@@ -403,12 +403,41 @@ curl -s -X POST http://localhost:8000/api/tasks/2/restore \
 
 ### Bonus 19: Deploy
 
-- `src/db.ts` and `src/config.ts` support remote Turso / libSQL databases via
-  `DATABASE_URL` + `DATABASE_AUTH_TOKEN` passed to `createClient({ url, authToken })`, so
-  no local disk is required on Deno Deploy.
-- To deploy: create a Turso database, run `deno deploy create`, set `DATABASE_URL`,
-  `DATABASE_AUTH_TOKEN`, `JWT_SECRET`, and `APP_ENV=production` in the Deno Deploy
-  dashboard, and run `deno deploy --prod`.
+- **Live Public URL:** https://tasks-api-tc7f.onrender.com (Swagger UI at
+  https://tasks-api-tc7f.onrender.com/docs)
+- **Database:** Hosted libSQL on **Turso** (`DATABASE_URL` + `DATABASE_AUTH_TOKEN` passed
+  to `createClient({ url, authToken })` in `src/db.ts`, no secrets committed to Git).
+- **What went wrong & how it was solved:** I first created an account to deploy on Deno
+  Deploy (`console.deno.com`), but Deno Deploy displayed
+  `"New signups are closed — Deno
+  Deploy is winding down and will shut down in April 2027"`,
+  preventing new organization creation. Because the API already had a working
+  `Dockerfile`, GitHub repository, and Turso libSQL support, I deployed it to **Render**
+  (Docker Web Service) connected directly to `https://github.com/MehmetDurmaz70/Tasks-API`
+  with `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `JWT_SECRET`, `APP_ENV=production`, and
+  `ADMIN_EMAIL` configured in the dashboard.
+- **Live verification with `curl`:**
+  ```bash
+  curl -s https://tasks-api-tc7f.onrender.com/health
+  # {"ok":true}
+
+  curl -s https://tasks-api-tc7f.onrender.com/readyz
+  # {"ready":true}
+
+  curl -s -X POST https://tasks-api-tc7f.onrender.com/auth/register \
+    -H 'content-type: application/json' \
+    -d '{"email":"deploy-demo@example.com","password":"Password123"}'
+  # {"id":1,"email":"deploy-demo@example.com","role":"user"}
+
+  curl -s -X POST https://tasks-api-tc7f.onrender.com/auth/login \
+    -H 'content-type: application/json' \
+    -d '{"email":"deploy-demo@example.com","password":"Password123"}'
+  # {"token":"eyJhbGciOiJIUzI1NiJ9..."}
+
+  curl -s https://tasks-api-tc7f.onrender.com/api/tasks \
+    -H "Authorization: Bearer $TOKEN"
+  # {"items":[{"id":1,"userId":1,"title":"Welcome! Create your first task","status":"todo","priority":"low","notes":"Automatically created on registration.","dueDate":null,"attachment":null,"attachmentType":null,"deletedAt":null,"createdAt":1796360883}],"page":1,"limit":20,"total":1}
+  ```
 
 ### Bonus 20: Git repository
 
