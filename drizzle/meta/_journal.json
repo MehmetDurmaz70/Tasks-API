@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796357975681,
+      "tag": "0000_massive_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796358034365,
+      "tag": "0001_nervous_sentry",
+      "breakpoints": true
+    }
+  ]
+}
